@@ -21,10 +21,10 @@
     input, select { width:100%; padding:10px; margin-top:4px; border:1px solid #d4d4d4; border-radius:8px; font-size:14px; background:#fff; }
     button.primary { width:100%; margin-top:14px; padding:12px; background:var(--green); color:#fff; border:none; border-radius:8px; font-size:15px; font-weight:600; cursor:pointer; }
     button.wa-btn { width:100%; margin-top:12px; padding:13px; background:#25D366; color:#fff; border:none; border-radius:8px; font-size:16px; font-weight:700; cursor:pointer; }
-    .summary-strip { display:flex; gap:10px; margin-bottom:12px; }
-    .summary-box { flex:1; background:var(--green); color:#fff; border-radius:12px; padding:10px; text-align:center; }
-    .summary-box small { display:block; color:#d9e6e1; font-size:11px; }
-    .summary-box strong { display:block; color:var(--gold); font-size:18px; margin-top:2px; }
+    .summary-strip { display:flex; gap:8px; margin-bottom:12px; }
+    .summary-box { flex:1; background:var(--green); color:#fff; border-radius:12px; padding:10px 6px; text-align:center; }
+    .summary-box small { display:block; color:#d9e6e1; font-size:10px; }
+    .summary-box strong { display:block; color:var(--gold); font-size:15px; margin-top:2px; }
     .alert-box { background:#fdecea; border:1px solid #f5c2c0; color:#842029; padding:10px; border-radius:10px; font-size:13px; margin-bottom:12px; }
     .tea-card { border-bottom:1px solid #eee; padding:11px 6px; border-radius:6px; }
     .tea-card.low-row { background:#fdecea; }
@@ -35,12 +35,15 @@
     .tea-weight { text-align:right; font-weight:800; color:var(--green); font-size:14px; white-space:nowrap; }
     .tea-weight.low { color:var(--red); }
     .low-badge { font-size:10px; background:var(--red); color:#fff; padding:2px 5px; border-radius:4px; margin-left:5px; font-weight:700; }
-    .actions { display:flex; gap:6px; margin-top:8px; }
-    .btn-sm { flex:1; border:none; border-radius:6px; padding:7px; font-size:12px; font-weight:700; cursor:pointer; }
+    .actions { display:flex; gap:5px; margin-top:8px; flex-wrap:wrap; }
+    .btn-sm { flex:1; min-width:58px; border:none; border-radius:6px; padding:7px 4px; font-size:12px; font-weight:700; cursor:pointer; }
     .btn-add { background:#e8f5e9; color:var(--ok); }
     .btn-use { background:#fff3cd; color:#856404; }
-    .btn-del { background:#fdecea; color:var(--red); flex:0 0 54px; }
+    .btn-kg-add { background:#e3f2fd; color:#1565c0; }
+    .btn-kg-use { background:#ffe0b2; color:#e65100; }
+    .btn-del { background:#fdecea; color:var(--red); flex:0 0 46px; }
     .status { text-align:center; margin-top:10px; font-size:13px; font-weight:600; }
+    .bill-stats { display:flex; gap:8px; margin-top:6px; font-size:12px; background:#f8f6f0; padding:6px 8px; border-radius:6px; justify-content:space-between; }
     pre { white-space:pre-wrap; background:#f8f6f0; padding:12px; border-radius:8px; font-size:13px; border:1px solid #e0ddd5; margin-top:10px; }
   </style>
 </head>
@@ -71,7 +74,7 @@
     <div class="card">
       <div id="lowAlertBox" class="alert-box hidden"></div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <strong style="color:var(--green);">Raw Tea Stock (No Pricing)</strong>
+        <strong style="color:var(--green);">Raw Tea Stock (Bag &amp; KG)</strong>
         <small style="color:var(--gold);font-weight:700;cursor:pointer;" onclick="loadData()">↻ Refresh</small>
       </div>
       <input type="text" id="searchBox" placeholder="Search garden name or grade..." oninput="renderStock()">
@@ -83,33 +86,42 @@
   <div id="buyersTab" class="hidden">
     <div class="summary-strip">
       <div class="summary-box">
-        <small>Total Pending to Settle</small>
-        <strong id="totalPendingPay">₹0</strong>
+        <small>Total Bill</small>
+        <strong id="sumBill">₹0</strong>
+      </div>
+      <div class="summary-box">
+        <small>Total Paid</small>
+        <strong id="sumPaid">₹0</strong>
+      </div>
+      <div class="summary-box">
+        <small>Pending</small>
+        <strong id="sumPending">₹0</strong>
       </div>
     </div>
 
     <div class="card">
-      <strong style="color:var(--green);">Update Tea Buyer / Supplier Settlement</strong>
+      <strong style="color:var(--green);">Add Bill / Record Payment</strong>
       <form id="buyerForm">
         <label>Tea Buyer / Supplier Name</label>
         <input type="text" id="buyerName" list="buyerSuggestions" placeholder="e.g., Kankani Tea Traders" required>
         <datalist id="buyerSuggestions"></datalist>
-        <label>Action</label>
-        <select id="buyerMode">
-          <option value="ADD_PENDING">Add Pending Bill Amount</option>
-          <option value="SETTLE">Settle / Paid Amount (Reduce)</option>
-        </select>
-        <label>Amount (₹)</label>
-        <input type="number" id="buyerAmt" step="0.01" min="1" placeholder="Enter amount" required>
+
+        <label>Total Bill Amount to Add (₹)</label>
+        <input type="number" id="billAmt" step="0.01" min="0" value="0" placeholder="Enter new bill amount">
+
+        <label>Paid Amount (₹)</label>
+        <input type="number" id="paidAmt" step="0.01" min="0" value="0" placeholder="Enter amount paid">
+
         <label>Notes (Optional)</label>
-        <input type="text" id="buyerNotes" placeholder="Invoice no. / UTR">
+        <input type="text" id="buyerNotes" placeholder="Invoice no. / UTR / date">
+
         <button type="submit" class="primary">Update Settlement</button>
         <div id="buyerStatus" class="status"></div>
       </form>
     </div>
 
     <div class="card">
-      <strong style="color:var(--green);">Pending Settlement List</strong>
+      <strong style="color:var(--green);">Settlement Breakdown</strong>
       <div id="buyersList" style="margin-top:8px;">Loading...</div>
     </div>
   </div>
@@ -125,7 +137,7 @@
       <label>Weight per Bag/Box (kg)</label>
       <input type="number" id="newKgPerBag" step="0.1" min="1" placeholder="e.g., 35" required>
       <label>Opening Bags / Boxes</label>
-      <input type="number" id="newBags" min="0" value="1" required>
+      <input type="number" id="newBags" step="0.01" min="0" value="1" required>
       <label>Low-Stock Alert Limit (Bags)</label>
       <input type="number" id="newMinBags" min="0" value="1" required>
       <button type="submit" class="primary">Add Raw Tea</button>
@@ -185,8 +197,8 @@
       if (t.bags <= t.minBags) lowItems.push(t);
     });
 
-    document.getElementById('totalBags').textContent = totalBags;
-    document.getElementById('totalKg').textContent = totalKg.toLocaleString('en-IN') + ' kg';
+    document.getElementById('totalBags').textContent = Math.round(totalBags * 100) / 100;
+    document.getElementById('totalKg').textContent = (Math.round(totalKg * 100) / 100).toLocaleString('en-IN') + ' kg';
 
     const alertBox = document.getElementById('lowAlertBox');
     if (lowItems.length) {
@@ -211,7 +223,7 @@
         <div class="tea-top">
           <div>
             <div class="tea-title">${t.name} <span style="color:#666;font-weight:600;">(${t.grade})</span>${isLow ? '<span class="low-badge">LOW</span>' : ''}</div>
-            <div class="tea-meta">1 Bag/Box = ${t.kgPerBag} kg • Alert ≤ ${t.minBags} bag</div>
+            <div class="tea-meta">1 Bag = ${t.kgPerBag} kg • Alert ≤ ${t.minBags} bag</div>
           </div>
           <div class="tea-weight ${isLow ? 'low' : ''}">
             ${t.bags} Bag${t.bags === 1 ? '' : 's'}<br>
@@ -219,8 +231,10 @@
           </div>
         </div>
         <div class="actions">
-          <button type="button" class="btn-sm btn-add" onclick="updateBags(${t.rowIndex}, 'ADD', '${safeName}', '${t.grade}')">+ Add</button>
-          <button type="button" class="btn-sm btn-use" onclick="updateBags(${t.rowIndex}, 'REDUCE', '${safeName}', '${t.grade}')">- Use Blend</button>
+          <button type="button" class="btn-sm btn-add" onclick="updateStock(${t.rowIndex}, 'ADD', 'BAG', '${safeName}', '${t.grade}')">+ Bag</button>
+          <button type="button" class="btn-sm btn-use" onclick="updateStock(${t.rowIndex}, 'REDUCE', 'BAG', '${safeName}', '${t.grade}')">- Bag</button>
+          <button type="button" class="btn-sm btn-kg-add" onclick="updateStock(${t.rowIndex}, 'ADD', 'KG', '${safeName}', '${t.grade}')">+ kg</button>
+          <button type="button" class="btn-sm btn-kg-use" onclick="updateStock(${t.rowIndex}, 'REDUCE', 'KG', '${safeName}', '${t.grade}')">- kg</button>
           <button type="button" class="btn-sm btn-del" onclick="deleteTea(${t.rowIndex}, '${safeName}', '${t.grade}')">Del</button>
         </div>
       </div>`;
@@ -228,18 +242,29 @@
   }
 
   function renderBuyers() {
-    let totalPending = 0;
-    settlements.forEach(b => totalPending += b.pendingAmount);
-    document.getElementById('totalPendingPay').textContent = '₹' + totalPending.toLocaleString('en-IN');
+    let sBill = 0, sPaid = 0, sPending = 0;
+    settlements.forEach(b => {
+      sBill += b.totalBill;
+      sPaid += b.totalPaid;
+      sPending += b.pendingAmount;
+    });
+
+    document.getElementById('sumBill').textContent = '₹' + sBill.toLocaleString('en-IN');
+    document.getElementById('sumPaid').textContent = '₹' + sPaid.toLocaleString('en-IN');
+    document.getElementById('sumPending').textContent = '₹' + sPending.toLocaleString('en-IN');
 
     document.getElementById('buyerSuggestions').innerHTML =
       settlements.map(b => `<option value="${b.buyerName.replace(/"/g, '&quot;')}">`).join('');
 
     const list = document.getElementById('buyersList');
-    if (!settlements.length) { list.innerHTML = '<div style="color:#777;font-size:13px;">No pending settlements added yet.</div>'; return; }
+    if (!settlements.length) {
+      list.innerHTML = '<div style="color:#777;font-size:13px;">No pending settlements added yet.</div>';
+      return;
+    }
 
-    list.innerHTML = settlements.map(b => `
-      <div class="tea-card">
+    list.innerHTML = settlements.map(b => {
+      const safeName = b.buyerName.replace(/'/g, "\\'");
+      return `<div class="tea-card">
         <div class="tea-top">
           <div>
             <div class="tea-title">${b.buyerName}</div>
@@ -247,19 +272,27 @@
           </div>
           <div class="tea-weight ${b.pendingAmount > 0 ? 'low' : ''}">₹${b.pendingAmount.toLocaleString('en-IN')}</div>
         </div>
-        <div class="actions">
-          <button type="button" class="btn-sm btn-add" onclick="prefillBuyer('${b.buyerName.replace(/'/g, "\\'")}', 'SETTLE')">Settle Paid</button>
-          <button type="button" class="btn-sm btn-use" onclick="prefillBuyer('${b.buyerName.replace(/'/g, "\\'")}', 'ADD_PENDING')">+ Add Bill</button>
-          <button type="button" class="btn-sm btn-del" onclick="deleteBuyer(${b.rowIndex}, '${b.buyerName.replace(/'/g, "\\'")}')">Del</button>
+        <div class="bill-stats">
+          <span>Bill: <b>₹${b.totalBill.toLocaleString('en-IN')}</b></span>
+          <span style="color:var(--ok);">Paid: <b>₹${b.totalPaid.toLocaleString('en-IN')}</b></span>
+          <span style="color:var(--red);">Pending: <b>₹${b.pendingAmount.toLocaleString('en-IN')}</b></span>
         </div>
-      </div>
-    `).join('');
+        <div class="actions">
+          <button type="button" class="btn-sm btn-add" onclick="prefillBuyer('${safeName}', 'PAID')">Record Paid</button>
+          <button type="button" class="btn-sm btn-use" onclick="prefillBuyer('${safeName}', 'BILL')">+ New Bill</button>
+          <button type="button" class="btn-sm btn-del" onclick="deleteBuyer(${b.rowIndex}, '${safeName}')">Del</button>
+        </div>
+      </div>`;
+    }).join('');
   }
 
-  function prefillBuyer(name, mode) {
+  function prefillBuyer(name, focusField) {
     document.getElementById('buyerName').value = name;
-    document.getElementById('buyerMode').value = mode;
-    document.getElementById('buyerAmt').focus();
+    document.getElementById('billAmt').value = 0;
+    document.getElementById('paidAmt').value = 0;
+    const el = document.getElementById(focusField === 'PAID' ? 'paidAmt' : 'billAmt');
+    el.focus();
+    el.select();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -275,24 +308,26 @@
       if (t.bags <= t.minBags) {
         lowLines.push(`• ${t.name} (${t.grade}): *${t.bags} bag / ${t.totalKg} kg*`);
       }
-      if (t.bags > 0) {
+      if (t.totalKg > 0) {
         stockLines.push(`• ${t.name} (${t.grade}): *${t.bags} bag(s)* = *${t.totalKg} kg*`);
       }
     });
 
-    let totalPending = 0;
+    let sBill = 0, sPaid = 0, sPending = 0;
     const payLines = [];
     settlements.forEach(b => {
-      if (b.pendingAmount > 0) {
-        totalPending += b.pendingAmount;
-        payLines.push(`• ${b.buyerName}: *₹${b.pendingAmount.toLocaleString('en-IN')}*`);
+      sBill += b.totalBill;
+      sPaid += b.totalPaid;
+      sPending += b.pendingAmount;
+      if (b.pendingAmount > 0 || b.totalBill > 0) {
+        payLines.push(`• *${b.buyerName}*\n  Bill: ₹${b.totalBill.toLocaleString('en-IN')} | Paid: ₹${b.totalPaid.toLocaleString('en-IN')} | Pending: *₹${b.pendingAmount.toLocaleString('en-IN')}*`);
       }
     });
 
     const lines = [
       `*Supreme Gold Tea — Raw Tea Stock Report*`,
       `Date: ${today}`,
-      `Total In Stock: *${totalBags} Bags (${totalKg} kg)*`
+      `Total In Stock: *${Math.round(totalBags * 100) / 100} Bags (${Math.round(totalKg * 100) / 100} kg)*`
     ];
 
     if (lowLines.length) {
@@ -309,7 +344,7 @@
       ``,
       `*PENDING SETTLEMENT TO TEA BUYERS*`,
       payLines.length ? payLines.join('\n') : '• No pending payments',
-      `Total Pending: *₹${totalPending.toLocaleString('en-IN')}*`
+      `Total Bill: ₹${sBill.toLocaleString('en-IN')} | Paid: ₹${sPaid.toLocaleString('en-IN')} | Pending: *₹${sPending.toLocaleString('en-IN')}*`
     );
 
     return lines.join('\n');
@@ -332,10 +367,12 @@
     setTimeout(loadData, 1200);
   }
 
-  async function updateBags(rowIndex, mode, name, grade) {
-    const qty = prompt(`${mode === 'ADD' ? 'Add' : 'Reduce (Use for Blend)'} bags/boxes for ${name} (${grade}):`, '1');
-    if (!qty || isNaN(qty) || Number(qty) <= 0) return;
-    await postData({ action: 'UPDATE_STOCK', rowIndex, mode, bags: Number(qty) });
+  async function updateStock(rowIndex, mode, unitType, name, grade) {
+    const label = unitType === 'KG' ? 'kg' : 'bags/boxes';
+    const actionWord = mode === 'ADD' ? 'Add' : 'Reduce';
+    const val = prompt(`${actionWord} ${label} for ${name} (${grade}):`, unitType === 'KG' ? '5' : '1');
+    if (!val || isNaN(val) || Number(val) <= 0) return;
+    await postData({ action: 'UPDATE_STOCK', rowIndex, mode, unitType, qty: Number(val) });
   }
 
   async function deleteTea(rowIndex, name, grade) {
@@ -370,11 +407,12 @@
     await postData({
       action: 'UPDATE_BUYER',
       buyerName: document.getElementById('buyerName').value,
-      mode: document.getElementById('buyerMode').value,
-      amount: document.getElementById('buyerAmt').value,
+      billAmount: document.getElementById('billAmt').value,
+      paidAmount: document.getElementById('paidAmt').value,
       notes: document.getElementById('buyerNotes').value
     });
-    document.getElementById('buyerAmt').value = '';
+    document.getElementById('billAmt').value = 0;
+    document.getElementById('paidAmt').value = 0;
     document.getElementById('buyerNotes').value = '';
     document.getElementById('buyerStatus').textContent = 'Updated! Refreshing...';
   });
